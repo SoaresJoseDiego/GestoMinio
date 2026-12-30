@@ -11,6 +11,7 @@ export const occurrenceKeys = {
   detail: (viewer: Viewer, number: number) => [...root(viewer), "detalhe", number] as const,
   comments: (viewer: Viewer, number: number) =>
     [...root(viewer), "comentarios", number] as const,
+  totals: (viewer: Viewer) => [...root(viewer), "totais"] as const,
 };
 
 /** Endereço das leituras de cada área. */

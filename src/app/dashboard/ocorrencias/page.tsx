@@ -8,8 +8,9 @@ import { occurrenceKeys, type Viewer } from "@/lib/occurrences/query-keys";
 import { prefetch } from "@/lib/query-server";
 import { toUrlSearchParams } from "@/lib/search-params";
 import { PageHeading } from "../_components/page-heading";
+import { OccurrenceTotals } from "./_components/occurrence-totals";
 import { StaffOccurrenceList } from "./_components/staff-occurrence-list";
-import { listStaffOccurrences } from "./data-access/occurrences";
+import { getOccurrenceTotals, listStaffOccurrences } from "./data-access/occurrences";
 
 export const metadata: Metadata = { title: "Ocorrências" };
 
@@ -40,10 +41,12 @@ async function StaffOccurrences({
       queryKey: occurrenceKeys.list(viewer, filters),
       queryFn: () => listStaffOccurrences(filters),
     },
+    { queryKey: occurrenceKeys.totals(viewer), queryFn: getOccurrenceTotals },
   ]);
 
   return (
     <HydrationBoundary state={state}>
+      <OccurrenceTotals staffId={staff.id} />
       <StaffOccurrenceList staffId={staff.id} />
     </HydrationBoundary>
   );

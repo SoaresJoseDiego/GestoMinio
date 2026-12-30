@@ -7,9 +7,11 @@ import {
   readOccurrencePhoto,
 } from "@/lib/occurrences/get-occurrence";
 import { queryOccurrences } from "@/lib/occurrences/list-occurrences";
+import { queryOccurrenceTotals } from "@/lib/occurrences/totals";
 import type {
   CommentData,
   OccurrenceListItem,
+  OccurrenceTotalsData,
   StaffOccurrenceDetailData,
 } from "@/lib/occurrences/types";
 import type { Page } from "@/lib/pagination";
@@ -36,4 +38,10 @@ export async function getStaffOccurrencePhoto(number: number): Promise<Blob | nu
 export async function listStaffOccurrenceComments(number: number): Promise<CommentData[] | null> {
   await requireStaff();
   return queryComments(number);
+}
+
+/** Totais dos cartões, sem relação com os filtros da lista (RN16). */
+export async function getOccurrenceTotals(): Promise<OccurrenceTotalsData> {
+  await requireStaff();
+  return queryOccurrenceTotals();
 }

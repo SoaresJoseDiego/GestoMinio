@@ -50,3 +50,11 @@ export type StatusData = Pick<
   StaffOccurrenceDetailData,
   "status" | "statusVersion" | "statusChangedAt"
 >;
+
+/** Números dos cartões, só para a equipe (RN16). */
+export type OccurrenceTotalsData = {
+  total: number;
+  /** Abertas e Em andamento. */
+  inProgress: number;
+  resolvedThisMonth: number;
+};

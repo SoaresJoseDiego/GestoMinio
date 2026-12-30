@@ -57,8 +57,11 @@ export function AreaProvider({ entryPath, children }: AreaProviderProps) {
             }
           },
         }),
+        // Sem internet, o padrão é esperar a conexão voltar. Aqui a falha aparece na hora.
         defaultOptions: {
+          mutations: { networkMode: "always" },
           queries: {
+            networkMode: "always",
             staleTime: STALE_TIME_IN_MS,
             retry: (failureCount, error) => {
               const isRefused = error instanceof ApiError && error.status < 500;

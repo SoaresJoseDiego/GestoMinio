@@ -28,15 +28,13 @@ export function StaffOccurrenceDetail({ staffId, number }: StaffOccurrenceDetail
   }
   if (data === null) return <OccurrenceNotFound />;
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-6">
-        <OccurrenceDetailsCard
-          occurrence={data}
-          photoSrc={`/api/equipe/ocorrencias/${number}/foto`}
-        />
-        <CommentSection viewer={viewer} number={number} createComment={createCommentAction} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-6">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+      <OccurrenceDetailsCard
+        occurrence={data}
+        photoSrc={`/api/equipe/ocorrencias/${number}/foto`}
+      />
+      {/* Em telas pequenas, fica antes da conversa, que pode ser longa. */}
+      <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <StatusCard
           viewer={viewer}
           number={number}
@@ -45,6 +43,7 @@ export function StaffOccurrenceDetail({ staffId, number }: StaffOccurrenceDetail
         />
         {data.contact && <AuthorContactCard name={data.authorName} contact={data.contact} />}
       </div>
+      <CommentSection viewer={viewer} number={number} createComment={createCommentAction} />
     </div>
   );
 }
