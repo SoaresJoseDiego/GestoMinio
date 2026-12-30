@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOutIcon, TriangleAlertIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { LogOutIcon, PlusIcon, TriangleAlertIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { CondominiumLogo } from "@/components/condominium-logo";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -16,6 +16,8 @@ const MENU_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard/ocorrencias", label: "Ocorrências", icon: TriangleAlertIcon },
   { href: "/dashboard/moradores", label: "Cadastro de Moradores", icon: UsersIcon },
 ];
+
+const NEW_OCCURRENCE_PATH = "/dashboard/ocorrencias/nova";
 
 const ITEM_CLASS_NAME =
   "flex min-h-11 w-full items-center gap-3 rounded-md px-4 py-2 text-left text-sidebar-foreground outline-none hover:bg-sidebar-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-5 [&_svg]:shrink-0";
@@ -35,8 +37,20 @@ export function DashboardMenu({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </div>
       <nav aria-label="Menu do dashboard" className="flex flex-col gap-2">
+        <Button asChild className="mb-4 h-12">
+          <Link
+            href={NEW_OCCURRENCE_PATH}
+            onNavigate={onNavigate}
+            aria-current={pathname === NEW_OCCURRENCE_PATH ? "page" : undefined}
+          >
+            <PlusIcon data-icon="inline-start" />
+            Nova Ocorrência
+          </Link>
+        </Button>
         {MENU_ITEMS.map(({ href, label, icon: Icon }) => {
-          const isActive = pathname === href || pathname.startsWith(`${href}/`);
+          const isActive =
+            pathname !== NEW_OCCURRENCE_PATH &&
+            (pathname === href || pathname.startsWith(`${href}/`));
           return (
             <Link
               key={href}

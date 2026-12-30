@@ -12,3 +12,8 @@ export function formatPhone(digits: string): string {
 export function formatUnit(tower: string, apartment: string): string {
   return `${tower} / ${apartment}`;
 }
+
+/** Código curto da ocorrência (RN15). */
+export function formatOccurrenceCode(number: number): string {
+  return `#OC-${number}`;
+}

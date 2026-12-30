@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -31,6 +34,11 @@ async function ResidentOccurrences() {
         <EmptyTitle>Você entrou no sistema</EmptyTitle>
         <EmptyDescription>A lista de ocorrências ainda não está disponível.</EmptyDescription>
       </EmptyHeader>
+      <EmptyContent>
+        <Button asChild>
+          <Link href="/ocorrencias/nova">Nova ocorrência</Link>
+        </Button>
+      </EmptyContent>
     </Empty>
   );
 }
