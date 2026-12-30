@@ -10,10 +10,11 @@ import type { Viewer } from "@/lib/occurrences/query-keys";
 import type { StaffOccurrenceDetailData } from "@/lib/occurrences/types";
 import { createCommentAction } from "../actions/comment";
 import { AuthorContactCard } from "./author-contact-card";
+import { StatusCard } from "./status-card";
 
 type StaffOccurrenceDetailProps = { staffId: string; number: number };
 
-/** Detalhe visto pela equipe, com o contato do morador. */
+/** Detalhe visto pela equipe, com o contato do morador e a mudança de status. */
 export function StaffOccurrenceDetail({ staffId, number }: StaffOccurrenceDetailProps) {
   const viewer: Viewer = { area: "equipe", id: staffId };
   const { data, isError, refetch } = useOccurrence<StaffOccurrenceDetailData>(viewer, number);
@@ -36,6 +37,12 @@ export function StaffOccurrenceDetail({ staffId, number }: StaffOccurrenceDetail
         <CommentSection viewer={viewer} number={number} createComment={createCommentAction} />
       </div>
       <div className="flex min-w-0 flex-col gap-6">
+        <StatusCard
+          viewer={viewer}
+          number={number}
+          status={data.status}
+          statusVersion={data.statusVersion}
+        />
         {data.contact && <AuthorContactCard name={data.authorName} contact={data.contact} />}
       </div>
     </div>

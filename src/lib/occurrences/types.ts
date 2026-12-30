@@ -44,3 +44,9 @@ export type CommentData = {
   isStaff: boolean;
   createdAt: string;
 };
+
+/** Situação do status depois de uma mudança. */
+export type StatusData = Pick<
+  StaffOccurrenceDetailData,
+  "status" | "statusVersion" | "statusChangedAt"
+>;
