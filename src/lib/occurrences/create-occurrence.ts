@@ -42,6 +42,7 @@ export async function createOccurrence(
     if (photoId) photoPath = await publishPhoto(author, photoId);
   } catch (error) {
     if (!(error instanceof InvalidPhotoError)) throw error;
+    if (photoId) after(() => removePendingPhoto(author, photoId));
     return {
       ok: false,
       code: "validation",

@@ -26,6 +26,7 @@ async function NewOccurrence() {
         requestPhotoUpload: requestPhotoUploadAction,
         createOccurrence: createOccurrenceAction,
       }}
+      listPath="/ocorrencias"
       visibilityNotice="Todos os moradores verão esta ocorrência com o seu nome. Depois de aberta, ela não pode ser editada."
     />
   );

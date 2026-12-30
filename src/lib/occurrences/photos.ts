@@ -97,3 +97,9 @@ export async function removeExpiredPendingPhotos(author: Author) {
       .map((file) => `${folder}/${file.name}`),
   );
 }
+
+export async function downloadPhoto(path: string): Promise<Blob> {
+  const { data, error } = await getBucket().download(path);
+  if (error) throw new Error(`Falha ao ler a foto: ${error.name}`);
+  return data;
+}

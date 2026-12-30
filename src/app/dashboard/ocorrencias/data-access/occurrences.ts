@@ -1,8 +1,12 @@
 import "server-only";
 import { requireStaff } from "@/lib/auth/staff";
 import type { OccurrenceFilters } from "@/lib/occurrences/filters";
+import {
+  queryOccurrenceWithContact,
+  readOccurrencePhoto,
+} from "@/lib/occurrences/get-occurrence";
 import { queryOccurrences } from "@/lib/occurrences/list-occurrences";
-import type { OccurrenceListItem } from "@/lib/occurrences/types";
+import type { OccurrenceListItem, StaffOccurrenceDetailData } from "@/lib/occurrences/types";
 import type { Page } from "@/lib/pagination";
 
 export async function listStaffOccurrences(
@@ -10,4 +14,16 @@ export async function listStaffOccurrences(
 ): Promise<Page<OccurrenceListItem>> {
   await requireStaff();
   return queryOccurrences(filters);
+}
+
+export async function getStaffOccurrence(
+  number: number,
+): Promise<StaffOccurrenceDetailData | null> {
+  await requireStaff();
+  return queryOccurrenceWithContact(number);
+}
+
+export async function getStaffOccurrencePhoto(number: number): Promise<Blob | null> {
+  await requireStaff();
+  return readOccurrencePhoto(number);
 }

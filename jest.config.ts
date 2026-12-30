@@ -10,6 +10,8 @@ const config: Config = {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^server-only$": "<rootDir>/tests/server-only.ts",
   },
+  // O build refaz esta pasta; lê-la ao mesmo tempo derruba o Jest.
+  modulePathIgnorePatterns: ["<rootDir>/.next/"],
   testMatch: ["<rootDir>/tests/**/*.test.{ts,tsx}"],
 };
 

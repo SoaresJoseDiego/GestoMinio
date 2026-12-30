@@ -5,18 +5,43 @@ import { logServerError } from "@/lib/server-action";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
-/** Responde a uma leitura em JSON; `null` vira 404. Nunca expõe detalhes da falha. */
-export async function respondJson<T>(scope: string, read: () => Promise<T>): Promise<Response> {
+/** Responde a uma leitura em JSON; `null` vira 404. */
+export function respondJson<T>(scope: string, read: () => Promise<T>): Promise<Response> {
+  return respond(scope, read, (data) => Response.json(data, { headers: NO_STORE }));
+}
+
+/** Entrega uma foto já conferida; `null` vira 404. */
+export function respondPhoto(scope: string, read: () => Promise<Blob | null>): Promise<Response> {
+  return respond(
+    scope,
+    read,
+    (photo) =>
+      new Response(photo, {
+        headers: {
+          ...NO_STORE,
+          "Content-Type": "image/webp",
+          "Content-Disposition": "inline",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }),
+  );
+}
+
+/** Trata ausência de dados, falta de sessão e falhas. Nunca expõe detalhes do erro. */
+async function respond<T>(
+  scope: string,
+  read: () => Promise<T>,
+  toResponse: (data: NonNullable<T>) => Response,
+): Promise<Response> {
+  const refuse = (error: string, status: number) =>
+    Response.json({ error }, { status, headers: NO_STORE });
   try {
     const data = await read();
-    if (data === null) return Response.json({ error: "nao_encontrado" }, { status: 404, headers: NO_STORE });
-    return Response.json(data, { headers: NO_STORE });
+    return data == null ? refuse("nao_encontrado", 404) : toResponse(data);
   } catch (error) {
     unstable_rethrow(error);
-    if (error instanceof UnauthenticatedError) {
-      return Response.json({ error: "sem_sessao" }, { status: 401, headers: NO_STORE });
-    }
+    if (error instanceof UnauthenticatedError) return refuse("sem_sessao", 401);
     logServerError(scope, error);
-    return Response.json({ error: "indisponivel" }, { status: 500, headers: NO_STORE });
+    return refuse("indisponivel", 500);
   }
 }

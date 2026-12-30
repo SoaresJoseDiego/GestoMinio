@@ -30,6 +30,7 @@ async function NewOccurrence() {
         requestPhotoUpload: requestPhotoUploadAction,
         createOccurrence: createOccurrenceAction,
       }}
+      listPath="/dashboard/ocorrencias"
       visibilityNotice='Todos os moradores verão esta ocorrência, com autoria "Equipe do condomínio". Depois de aberta, ela não pode ser editada.'
     />
   );

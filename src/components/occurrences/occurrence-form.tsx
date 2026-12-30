@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -37,10 +38,13 @@ type OccurrenceFormProps = {
   actions: OccurrenceFormActions;
   /** Aviso sobre quem verá a ocorrência. */
   visibilityNotice: string;
+  /** Endereço da lista da área; o detalhe fica logo abaixo dele. */
+  listPath: "/ocorrencias" | "/dashboard/ocorrencias";
 };
 
 /** Abertura de ocorrência, igual nas duas áreas. Em falha, mantém tudo o que foi preenchido. */
-export function OccurrenceForm({ actions, visibilityNotice }: OccurrenceFormProps) {
+export function OccurrenceForm({ actions, visibilityNotice, listPath }: OccurrenceFormProps) {
+  const router = useRouter();
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -77,6 +81,7 @@ export function OccurrenceForm({ actions, visibilityNotice }: OccurrenceFormProp
           reset();
           handlePhotoChange(null, null);
           toast.success(`Ocorrência ${formatOccurrenceCode(number)} aberta.`);
+          router.push(`${listPath}/${number}`);
         },
         onError: (error) => {
           const fieldErrors =

@@ -3,6 +3,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { OccurrenceForm } from "@/components/occurrences/occurrence-form";
 
+const push = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
 const requestPhotoUpload = jest.fn();
 const createOccurrence = jest.fn();
 const fetchMock = jest.fn();
@@ -22,7 +25,7 @@ beforeEach(() => jest.resetAllMocks());
 function setup() {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <OccurrenceForm actions={{ requestPhotoUpload, createOccurrence }} visibilityNotice="Visível a todos." />
+      <OccurrenceForm actions={{ requestPhotoUpload, createOccurrence }} listPath="/ocorrencias" visibilityNotice="Visível a todos." />
     </QueryClientProvider>,
   );
   return userEvent.setup({ applyAccept: false });
@@ -55,6 +58,7 @@ test("duplo clique envia uma vez e o formulário é limpo", async () => {
   await waitFor(() => expect(screen.getByLabelText("Título")).toHaveValue(""));
   expect(createOccurrence).toHaveBeenCalledTimes(1);
   expect(createOccurrence.mock.calls[0][0]).toMatchObject({ category: "limpeza", photoId: null });
+  expect(push).toHaveBeenCalledWith("/ocorrencias/1042");
 });
 
 test("falha no envio da foto mantém os dados e permite enviar sem ela", async () => {

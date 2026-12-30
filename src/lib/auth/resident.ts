@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cache } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -21,6 +22,8 @@ export const sha256 = (value: string) => createHash("sha256").update(value).dige
 export const getResident = cache(async (): Promise<ResidentUser | null> => {
   const token = (await cookies()).get(RESIDENT_COOKIE)?.value;
   if (!token) return null;
+  // A validade depende da hora atual, que não pode ser fixada em uma pré-renderização.
+  await io();
   const { data, error } = await createAdminClient()
     .from("resident_sessions")
     .select("residents!inner(id, full_name)")
