@@ -11,3 +11,10 @@ export const emailSchema = z
 export const residentAccessSchema = z.object({ email: emailSchema });
 
 export type ResidentAccessInput = z.input<typeof residentAccessSchema>;
+
+export const staffLoginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Informe a senha."),
+});
+
+export type StaffLoginInput = z.input<typeof staffLoginSchema>;
