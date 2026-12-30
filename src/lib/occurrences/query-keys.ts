@@ -1,0 +1,14 @@
+import type { OccurrenceFilters } from "./filters";
+
+/** Área e usuário abrem toda chave, para que o cache nunca passe de uma pessoa a outra. */
+export type Viewer = { area: "equipe" | "morador"; id: string | number };
+
+const root = (viewer: Viewer) => [viewer.area, viewer.id, "ocorrencias"] as const;
+
+export const occurrenceKeys = {
+  list: (viewer: Viewer, filters: OccurrenceFilters) =>
+    [...root(viewer), "lista", filters] as const,
+};
+
+/** Endereço das leituras de cada área. */
+export const getOccurrencesApiPath = (viewer: Viewer) => `/api/${viewer.area}/ocorrencias`;

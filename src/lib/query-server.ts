@@ -1,12 +1,14 @@
 import "server-only";
 import { dehydrate, QueryClient, type QueryKey } from "@tanstack/react-query";
 
+type Read = { queryKey: QueryKey; queryFn: () => Promise<unknown> };
+
 /**
- * Carrega a primeira leitura no servidor. Chame só depois de conferir a sessão.
- * Se falhar, a tela abre sem os dados e o navegador tenta de novo.
+ * Carrega as primeiras leituras no servidor. Chame só depois de conferir a sessão.
+ * Se uma falhar, a tela abre sem ela e o navegador tenta de novo; as demais não são afetadas.
  */
-export async function prefetch<T>(queryKey: QueryKey, queryFn: () => Promise<T>) {
+export async function prefetch(reads: Read[]) {
   const queryClient = new QueryClient();
-  await queryClient.prefetchQuery({ queryKey, queryFn });
+  await Promise.all(reads.map((read) => queryClient.prefetchQuery(read)));
   return dehydrate(queryClient);
 }

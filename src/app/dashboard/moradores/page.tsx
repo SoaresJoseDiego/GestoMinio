@@ -34,7 +34,9 @@ async function Residents({
   const params = toUrlSearchParams(await searchParams);
   const staff = await requireStaffPage(`/dashboard/moradores?${params}`);
   const filters = parseResidentFilters(params);
-  const state = await prefetch(residentKeys.list(staff.id, filters), () => listResidents(filters));
+  const state = await prefetch([
+    { queryKey: residentKeys.list(staff.id, filters), queryFn: () => listResidents(filters) },
+  ]);
 
   return (
     <HydrationBoundary state={state}>
