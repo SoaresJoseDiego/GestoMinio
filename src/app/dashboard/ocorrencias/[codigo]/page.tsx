@@ -10,7 +10,7 @@ import { parseOccurrenceNumber } from "@/lib/occurrences/occurrence-number";
 import { occurrenceKeys, type Viewer } from "@/lib/occurrences/query-keys";
 import { prefetch } from "@/lib/query-server";
 import { toUrlSearchParams } from "@/lib/search-params";
-import { getStaffOccurrence } from "../data-access/occurrences";
+import { getStaffOccurrence, listStaffOccurrenceComments } from "../data-access/occurrences";
 import { StaffOccurrenceDetail } from "./_components/staff-occurrence-detail";
 
 export const metadata: Metadata = { title: "Detalhe da ocorrência" };
@@ -43,6 +43,10 @@ async function Detail({ params, searchParams }: DetailPageProps) {
   const viewer: Viewer = { area: "equipe", id };
   const state = await prefetch([
     { queryKey: occurrenceKeys.detail(viewer, number), queryFn: () => getStaffOccurrence(number) },
+    {
+      queryKey: occurrenceKeys.comments(viewer, number),
+      queryFn: () => listStaffOccurrenceComments(number),
+    },
   ]);
   return (
     <>

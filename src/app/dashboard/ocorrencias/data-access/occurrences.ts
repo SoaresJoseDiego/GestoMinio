@@ -1,12 +1,17 @@
 import "server-only";
 import { requireStaff } from "@/lib/auth/staff";
+import { queryComments } from "@/lib/occurrences/comments";
 import type { OccurrenceFilters } from "@/lib/occurrences/filters";
 import {
   queryOccurrenceWithContact,
   readOccurrencePhoto,
 } from "@/lib/occurrences/get-occurrence";
 import { queryOccurrences } from "@/lib/occurrences/list-occurrences";
-import type { OccurrenceListItem, StaffOccurrenceDetailData } from "@/lib/occurrences/types";
+import type {
+  CommentData,
+  OccurrenceListItem,
+  StaffOccurrenceDetailData,
+} from "@/lib/occurrences/types";
 import type { Page } from "@/lib/pagination";
 
 export async function listStaffOccurrences(
@@ -26,4 +31,9 @@ export async function getStaffOccurrence(
 export async function getStaffOccurrencePhoto(number: number): Promise<Blob | null> {
   await requireStaff();
   return readOccurrencePhoto(number);
+}
+
+export async function listStaffOccurrenceComments(number: number): Promise<CommentData[] | null> {
+  await requireStaff();
+  return queryComments(number);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { CommentSection } from "@/components/occurrences/comment-section";
 import { OccurrenceDetailsCard } from "@/components/occurrences/occurrence-details-card";
 import { OccurrenceListSkeleton } from "@/components/occurrences/occurrence-list-states";
 import { OccurrenceNotFound } from "@/components/occurrences/occurrence-not-found";
@@ -7,6 +8,7 @@ import { useOccurrence } from "@/components/occurrences/use-occurrence";
 import { LoadError } from "@/components/load-error";
 import type { Viewer } from "@/lib/occurrences/query-keys";
 import type { StaffOccurrenceDetailData } from "@/lib/occurrences/types";
+import { createCommentAction } from "../actions/comment";
 import { AuthorContactCard } from "./author-contact-card";
 
 type StaffOccurrenceDetailProps = { staffId: string; number: number };
@@ -31,6 +33,7 @@ export function StaffOccurrenceDetail({ staffId, number }: StaffOccurrenceDetail
           occurrence={data}
           photoSrc={`/api/equipe/ocorrencias/${number}/foto`}
         />
+        <CommentSection viewer={viewer} number={number} createComment={createCommentAction} />
       </div>
       <div className="flex min-w-0 flex-col gap-6">
         {data.contact && <AuthorContactCard name={data.authorName} contact={data.contact} />}

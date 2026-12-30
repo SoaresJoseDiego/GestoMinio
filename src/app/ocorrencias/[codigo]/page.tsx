@@ -10,7 +10,7 @@ import { parseOccurrenceNumber } from "@/lib/occurrences/occurrence-number";
 import { occurrenceKeys, type Viewer } from "@/lib/occurrences/query-keys";
 import { prefetch } from "@/lib/query-server";
 import { toUrlSearchParams } from "@/lib/search-params";
-import { getResidentOccurrence } from "../data-access/occurrences";
+import { getResidentOccurrence, listResidentOccurrenceComments } from "../data-access/occurrences";
 import { ResidentOccurrenceDetail } from "./_components/resident-occurrence-detail";
 
 export const metadata: Metadata = { title: "Detalhe da ocorrência" };
@@ -43,6 +43,10 @@ async function Detail({ params, searchParams }: DetailPageProps) {
   const viewer: Viewer = { area: "morador", id };
   const state = await prefetch([
     { queryKey: occurrenceKeys.detail(viewer, number), queryFn: () => getResidentOccurrence(number) },
+    {
+      queryKey: occurrenceKeys.comments(viewer, number),
+      queryFn: () => listResidentOccurrenceComments(number),
+    },
   ]);
   return (
     <>

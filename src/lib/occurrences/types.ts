@@ -35,3 +35,12 @@ export type StaffOccurrenceDetailData = OccurrenceDetailData & {
   statusVersion: number;
   contact: AuthorContact | null;
 };
+
+/** Comentário visto pelos dois públicos: do autor, só o nome (RN03, RN14). */
+export type CommentData = {
+  id: number;
+  body: string;
+  authorName: string;
+  isStaff: boolean;
+  createdAt: string;
+};
