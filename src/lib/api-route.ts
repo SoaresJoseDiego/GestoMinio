@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { UnauthenticatedError } from "@/lib/auth/errors";
 import { logServerError } from "@/lib/server-action";
 
@@ -11,6 +12,7 @@ export async function respondJson<T>(scope: string, read: () => Promise<T>): Pro
     if (data === null) return Response.json({ error: "nao_encontrado" }, { status: 404, headers: NO_STORE });
     return Response.json(data, { headers: NO_STORE });
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof UnauthenticatedError) {
       return Response.json({ error: "sem_sessao" }, { status: 401, headers: NO_STORE });
     }

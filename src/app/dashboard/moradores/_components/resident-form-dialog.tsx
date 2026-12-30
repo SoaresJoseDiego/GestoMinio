@@ -16,6 +16,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useReturnFocus } from "@/hooks/use-return-focus";
 import { ActionError, getErrorMessage } from "@/lib/action-result";
 import { formatPhone } from "@/lib/formatters";
 import { residentSchema, type ResidentInput } from "@/lib/schemas/resident";
@@ -45,6 +46,7 @@ type ResidentFormDialogProps = {
 
 /** Cadastro e edição. Em falha, continua aberto com os dados digitados. */
 export function ResidentFormDialog({ resident, mutations, onClose }: ResidentFormDialogProps) {
+  const handleCloseAutoFocus = useReturnFocus();
   const [message, setMessage] = useState<string | null>(null);
   const [reactivatableId, setReactivatableId] = useState<number | null>(null);
   const { save, setActive } = mutations;
@@ -109,13 +111,14 @@ export function ResidentFormDialog({ resident, mutations, onClose }: ResidentFor
     <Dialog open onOpenChange={(isOpen) => !isOpen && !isPending && onClose()}>
       <DialogContent
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={handleCloseAutoFocus}
         onInteractOutside={(event) => event.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle>{resident ? "Editar morador" : "Cadastrar morador"}</DialogTitle>
           <DialogDescription>
             {resident
-              ? "Se o email mudar, o antigo deixa de dar acesso."
+              ? "Se o email mudar, o morador precisa entrar de novo com o novo."
               : "O morador entra no sistema com o email informado aqui."}
           </DialogDescription>
         </DialogHeader>

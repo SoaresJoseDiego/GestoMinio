@@ -7,11 +7,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage, unwrapAction } from "@/lib/action-result";
 import { residentAccessSchema, type ResidentAccessInput } from "@/lib/schemas/access";
+import { enterAsResident } from "../actions/enter-as-resident";
 
-/** Entrada do morador. O acesso em si é ligado na Spec 04. */
-export function ResidentAccessForm() {
+/** Entrada do morador, só com o email. `nextPath` já chega validado pelo servidor. */
+export function ResidentAccessForm({ nextPath }: { nextPath: string }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [isEntering, setIsEntering] = useState(false);
   const {
     register,
     handleSubmit,
@@ -21,8 +25,17 @@ export function ResidentAccessForm() {
     defaultValues: { email: "" },
   });
 
-  const handleAccess = handleSubmit(() => {
-    setMessage("O acesso dos moradores ainda não está disponível.");
+  const handleAccess = handleSubmit(async (values) => {
+    setMessage(null);
+    setIsEntering(true);
+    try {
+      await unwrapAction(enterAsResident(values));
+      // Navegação completa: descarta dados em cache de uma sessão anterior.
+      window.location.assign(nextPath);
+    } catch (error) {
+      setMessage(getErrorMessage(error));
+      setIsEntering(false);
+    }
   });
 
   return (
@@ -41,11 +54,14 @@ export function ResidentAccessForm() {
           <FieldError id="email-error" errors={[errors.email]} />
         </Field>
         {message && (
-          <Alert>
+          <Alert variant="destructive">
             <AlertDescription>{message}</AlertDescription>
           </Alert>
         )}
-        <Button type="submit">Entrar</Button>
+        <Button type="submit" disabled={isEntering}>
+          {isEntering && <Spinner data-icon="inline-start" />}
+          Entrar
+        </Button>
       </FieldGroup>
     </form>
   );

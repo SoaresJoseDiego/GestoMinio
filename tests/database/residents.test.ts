@@ -44,6 +44,20 @@ describe("moradores", () => {
     const { rows } = await client.query("select 1 from resident_sessions where resident_id = $1", [id]);
     expect(rows).toHaveLength(0);
   });
+
+  test("trocar o email encerra as sessões; mudar outro dado, não", async () => {
+    const id = await createResident();
+    await client.query(
+      "insert into resident_sessions (resident_id, token_hash, expires_at) values ($1, $2, now() + interval '1 day')",
+      [id, "b".repeat(64)],
+    );
+    const countSessions = async () =>
+      (await client.query("select 1 from resident_sessions where resident_id = $1", [id])).rowCount;
+    await client.query("update residents set tower = 'B', email = email where id = $1", [id]);
+    expect(await countSessions()).toBe(1);
+    await client.query("update residents set email = $2 where id = $1", [id, `${randomUUID()}@exemplo.com`]);
+    expect(await countSessions()).toBe(0);
+  });
 });
 
 test("limite de tentativas bloqueia, é por chave e libera o que foi devolvido", async () => {

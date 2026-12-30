@@ -34,6 +34,12 @@ Todo o SQL fica em `supabase/migrations/`, em arquivos numerados na ordem de exe
 
 Os testes de banco consomem números de ocorrência. Use um projeto novo em produção para que os códigos comecem em #OC-1001.
 
+## Acessos
+
+- **Funcionários** entram em `/login`, com contas criadas no painel do Supabase.
+- **Moradores** entram em `/`, só com o email cadastrado. A sessão dura 30 dias e termina ao sair, ao desativar o morador ou ao trocar o email dele.
+- São aceitas 10 tentativas de morador sem sucesso por endereço IP a cada 15 minutos. Em produção, informe em `CLIENT_IP_HEADER` o cabeçalho de IP que a hospedagem sobrescreve. Sem ele, todos os visitantes dividem o mesmo limite, e 10 erros bloqueiam a entrada de todos.
+
 ## Nome e logo do condomínio
 
 São provisórios. Troque os dois em `src/lib/condominium.ts` antes de publicar.

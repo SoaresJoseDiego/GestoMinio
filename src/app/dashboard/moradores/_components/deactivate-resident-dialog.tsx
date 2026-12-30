@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useReturnFocus } from "@/hooks/use-return-focus";
 import type { Resident } from "../types";
 
 type DeactivateResidentDialogProps = {
@@ -26,9 +27,11 @@ export function DeactivateResidentDialog({
   onConfirm,
   onClose,
 }: DeactivateResidentDialogProps) {
+  const handleCloseAutoFocus = useReturnFocus();
+
   return (
     <AlertDialog open onOpenChange={(isOpen) => !isOpen && !isPending && onClose()}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={handleCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>Desativar {resident.fullName}?</AlertDialogTitle>
           <AlertDialogDescription>

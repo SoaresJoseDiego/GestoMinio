@@ -5,6 +5,8 @@ const serverEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   SUPABASE_SECRET_KEY: z.string().min(1),
+  /** Cabeçalho com o IP do visitante, que a hospedagem sobrescreve. */
+  CLIENT_IP_HEADER: z.string().optional(),
 });
 
 /** Lê as variáveis só quando usadas, para que o build não dependa delas. */
