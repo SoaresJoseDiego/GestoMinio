@@ -14,7 +14,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
         <Suspense>
           <MobileMenu />
         </Suspense>
-        <p className="text-headline-md text-primary">{SYSTEM_NAME}</p>
+        <p className="text-headline-md shrink-0 whitespace-nowrap text-primary">{SYSTEM_NAME}</p>
         <div className="ml-auto min-w-0">
           <Suspense fallback={<Skeleton className="h-5 w-40" />}>
             <StaffIdentity />

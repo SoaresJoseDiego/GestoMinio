@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOutIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react";
+import { LogOutIcon, TriangleAlertIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { CondominiumLogo } from "@/components/condominium-logo";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -14,6 +14,7 @@ import { signOutStaff } from "../actions/sign-out";
 
 const MENU_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard/ocorrencias", label: "Ocorrências", icon: TriangleAlertIcon },
+  { href: "/dashboard/moradores", label: "Cadastro de Moradores", icon: UsersIcon },
 ];
 
 const ITEM_CLASS_NAME =
