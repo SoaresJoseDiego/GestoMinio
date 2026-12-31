@@ -34,6 +34,20 @@ Todo o SQL fica em `supabase/migrations/`, em arquivos numerados na ordem de exe
 
 Os testes de banco consomem números de ocorrência. Use um projeto novo em produção para que os códigos comecem em #OC-1001.
 
+## Commits
+
+As mensagens seguem o [Conventional Commits](https://www.conventionalcommits.org/pt-br/), no formato `tipo: descrição`, com a descrição em minúsculas:
+
+```text
+feat: adiciona filtro por categoria
+fix(moradores): corrige busca com acento
+docs: atualiza a arquitetura
+```
+
+Os tipos aceitos são `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` e `revert`.
+
+O Husky, ativado pelo `npm install`, roda `npm test` antes de cada commit e depois confere a mensagem com o commitlint. Se um dos dois falhar, o commit não é feito.
+
 ## Acessos
 
 - **Funcionários** entram em `/login`, com contas criadas no painel do Supabase.

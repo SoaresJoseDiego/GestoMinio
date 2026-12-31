@@ -1,0 +1,2 @@
+# Os hooks rodam em sh, que não aceita CRLF.
+.husky/* text eol=lf
