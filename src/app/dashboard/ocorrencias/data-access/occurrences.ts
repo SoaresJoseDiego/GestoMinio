@@ -36,8 +36,8 @@ export async function getStaffOccurrencePhoto(number: number): Promise<Blob | nu
 }
 
 export async function listStaffOccurrenceComments(number: number): Promise<CommentData[] | null> {
-  await requireStaff();
-  return queryComments(number);
+  const { id } = await requireStaff();
+  return queryComments(number, { type: "staff", id });
 }
 
 /** Totais dos cartões, sem relação com os filtros da lista (RN16). */

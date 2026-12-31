@@ -17,6 +17,7 @@ describe("permissões", () => {
     await expectError(PERMISSION_DENIED, "select * from occurrence_totals()");
     await expectError(PERMISSION_DENIED, "select * from search_residents('', 20, 0)");
     await expectError(PERMISSION_DENIED, "select set_resident_active(1, true)");
+    await expectError(PERMISSION_DENIED, "select delete_comment(1, 1001, 1)");
   });
 
   test("RLS está ligado em todas as tabelas", async () => {
@@ -32,5 +33,7 @@ describe("permissões", () => {
     }
     await expectError(PERMISSION_DENIED, "update occurrences set title = 'Outro título'");
     await expectError(PERMISSION_DENIED, "update comments set body = 'Outro texto'");
+    await expectError(PERMISSION_DENIED, "update comments set resident_id = 1");
+    await expectError(PERMISSION_DENIED, "update comments set created_at = now()");
   });
 });

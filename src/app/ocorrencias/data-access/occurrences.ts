@@ -32,6 +32,6 @@ export async function getResidentOccurrencePhoto(number: number): Promise<Blob |
 export async function listResidentOccurrenceComments(
   number: number,
 ): Promise<CommentData[] | null> {
-  await requireResident();
-  return queryComments(number);
+  const { id } = await requireResident();
+  return queryComments(number, { type: "resident", id });
 }

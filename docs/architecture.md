@@ -106,7 +106,7 @@ O acesso do morador tem limite de tentativas por IP, detalhado no [README](../RE
 | `resident_sessions` | Sessões abertas dos moradores |
 | `access_attempts` | Tentativas de acesso, para o limite |
 | `occurrences` | Ocorrências e status atual |
-| `comments` | Comentários |
+| `comments` | Comentários, inclusive os excluídos, com a data em `deleted_at` |
 
 As contas da equipe ficam em `auth.users`, do Supabase.
 
@@ -114,7 +114,7 @@ As contas da equipe ficam em `auth.users`, do Supabase.
 
 O RLS está ligado em todas as tabelas, **sem nenhuma política**, e `anon` e `authenticated` não têm privilégios. O navegador não lê nem grava nas tabelas. Só o servidor acessa os dados, com `createAdminClient` e a chave secreta.
 
-Como essa chave ignora o RLS, a proteção depende da conferência de sessão no código. O banco ainda limita o próprio servidor: ele não apaga moradores, ocorrências nem comentários, e em `occurrences` só altera a coluna `status`.
+Como essa chave ignora o RLS, a proteção depende da conferência de sessão no código. O banco ainda limita o próprio servidor: ele não apaga moradores, ocorrências nem comentários, em `occurrences` só altera a coluna `status` e, em `comments`, só `deleted_at`.
 
 ### Regras aplicadas pelo banco
 
@@ -124,9 +124,10 @@ Como essa chave ignora o RLS, a proteção depende da conferência de sessão no
 | Status novo difere do atual; data e versão são atualizadas | Trigger `occurrences_track_status` |
 | Registro da equipe tem autor ao ser criado | Triggers `*_require_staff_author` |
 | Trocar o email encerra as sessões | Trigger `residents_end_sessions_on_email_change` |
+| Só o autor exclui um comentário, e não com a ocorrência encerrada | Função `delete_comment` |
 | Email único, sem diferenciar maiúsculas | `unique` e `check` em `residents.email` |
 
-As funções chamadas pelo servidor são `occurrence_totals`, `search_residents`, `set_resident_active` e `register_access_attempt`, em [05_funcoes.sql](../supabase/migrations/05_funcoes.sql).
+As funções chamadas pelo servidor são `occurrence_totals`, `search_residents`, `set_resident_active` e `register_access_attempt`, em [05_funcoes.sql](../supabase/migrations/05_funcoes.sql), e `delete_comment`, em [08_excluir_comentario.sql](../supabase/migrations/08_excluir_comentario.sql).
 
 Ao mudar o banco, crie uma nova migration, rode `npm run db:push` e depois `npm run db:types`. Status e categorias existem em dois lugares: nos `check` do banco e em [constants.ts](../src/lib/occurrences/constants.ts).
 
@@ -143,6 +144,7 @@ O bucket `ocorrencias` é privado e aceita JPG, PNG e WebP de até 5 MB. Fotos p
 
 - **Envio repetido:** ocorrências e comentários levam um `submission_id` único. Repetir o envio devolve o registro já criado.
 - **Mudança simultânea de status:** a tela envia o `status_version` que mostrava. Se ele já mudou, nada é gravado e a pessoa vê o status atual.
+- **Exclusão de comentário:** a leitura ignora os excluídos e indica quais são de quem está vendo, sem enviar o id do autor. A função trava a ocorrência, para que nada seja excluído depois do encerramento.
 - **Cache por pessoa:** as chaves do TanStack Query incluem a área e o usuário. Sair recarrega o navegador e descarta o cache.
 - **Sessão encerrada:** em uma leitura, o [AreaProvider](../src/components/area-provider.tsx) leva à entrada. Em um envio, avisa antes, para que o texto digitado não se perca.
 - **Filtros no endereço:** status, categoria e página ficam na URL. Valores inválidos viram o padrão.

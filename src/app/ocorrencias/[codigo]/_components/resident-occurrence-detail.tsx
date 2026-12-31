@@ -8,7 +8,7 @@ import { useOccurrence } from "@/components/occurrences/use-occurrence";
 import { LoadError } from "@/components/load-error";
 import type { Viewer } from "@/lib/occurrences/query-keys";
 import type { OccurrenceDetailData } from "@/lib/occurrences/types";
-import { createCommentAction } from "../actions/comment";
+import { createCommentAction, deleteCommentAction } from "../actions/comment";
 
 type ResidentOccurrenceDetailProps = { residentId: number; number: number };
 
@@ -31,7 +31,13 @@ export function ResidentOccurrenceDetail({ residentId, number }: ResidentOccurre
         occurrence={data}
         photoSrc={`/api/morador/ocorrencias/${number}/foto`}
       />
-      <CommentSection viewer={viewer} number={number} createComment={createCommentAction} />
+      <CommentSection
+        viewer={viewer}
+        number={number}
+        status={data.status}
+        createComment={createCommentAction}
+        deleteComment={deleteCommentAction}
+      />
     </div>
   );
 }

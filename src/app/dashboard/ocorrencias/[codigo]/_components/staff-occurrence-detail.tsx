@@ -8,7 +8,7 @@ import { useOccurrence } from "@/components/occurrences/use-occurrence";
 import { LoadError } from "@/components/load-error";
 import type { Viewer } from "@/lib/occurrences/query-keys";
 import type { StaffOccurrenceDetailData } from "@/lib/occurrences/types";
-import { createCommentAction } from "../actions/comment";
+import { createCommentAction, deleteCommentAction } from "../actions/comment";
 import { AuthorContactCard } from "./author-contact-card";
 import { StatusCard } from "./status-card";
 
@@ -43,7 +43,13 @@ export function StaffOccurrenceDetail({ staffId, number }: StaffOccurrenceDetail
         />
         {data.contact && <AuthorContactCard name={data.authorName} contact={data.contact} />}
       </div>
-      <CommentSection viewer={viewer} number={number} createComment={createCommentAction} />
+      <CommentSection
+        viewer={viewer}
+        number={number}
+        status={data.status}
+        createComment={createCommentAction}
+        deleteComment={deleteCommentAction}
+      />
     </div>
   );
 }

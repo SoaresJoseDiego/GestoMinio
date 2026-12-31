@@ -16,3 +16,11 @@ export const createCommentSchema = commentSchema.extend({
 });
 
 export type CreateCommentInput = z.input<typeof createCommentSchema>;
+
+/** Comentário a excluir. O autor vem da sessão, nunca daqui (RN17). */
+export const deleteCommentSchema = z.object({
+  occurrenceNumber: z.int().positive(),
+  commentId: z.int().positive(),
+});
+
+export type DeleteCommentInput = z.input<typeof deleteCommentSchema>;

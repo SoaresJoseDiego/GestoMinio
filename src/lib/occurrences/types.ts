@@ -42,6 +42,8 @@ export type CommentData = {
   body: string;
   authorName: string;
   isStaff: boolean;
+  /** Se quem está vendo é o autor. O identificador do autor nunca é enviado (RN24). */
+  isOwn: boolean;
   createdAt: string;
 };
 

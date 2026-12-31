@@ -1,6 +1,6 @@
 import "server-only";
 import type { ActionResult } from "@/lib/action-result";
-import { createCommentSchema } from "@/lib/schemas/comment";
+import { createCommentSchema, deleteCommentSchema } from "@/lib/schemas/comment";
 import { toValidationFailure } from "@/lib/server-action";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSameAuthor, toAuthorColumns, type Author } from "./author";
@@ -11,22 +11,26 @@ const UNIQUE_VIOLATION = "23505";
 /** A API do Supabase devolve no máximo 1.000 linhas por consulta. */
 const BATCH_SIZE = 1000;
 
-/** Do autor, só o nome: nenhum contato sai daqui (RN03). */
-const COMMENT_COLUMNS = "id, body, author_type, created_at, residents(full_name)";
+/** Os ids do autor servem só para `isOwn` e não saem daqui (RN24). Nenhum contato é lido (RN03). */
+const COMMENT_COLUMNS =
+  "id, body, author_type, resident_id, staff_id, created_at, residents(full_name)";
 
 type CommentRow = {
   id: number;
   body: string;
   author_type: string;
+  resident_id: number | null;
+  staff_id: string | null;
   created_at: string;
   residents: { full_name: string } | null;
 };
 
-const toComment = (row: CommentRow): CommentData => ({
+const toComment = (row: CommentRow, viewer: Author): CommentData => ({
   id: row.id,
   body: row.body,
   authorName: getAuthorName(row.residents),
   isStaff: row.author_type === "staff",
+  isOwn: isSameAuthor(row, viewer),
   createdAt: row.created_at,
 });
 
@@ -41,10 +45,13 @@ async function findOccurrenceId(number: number): Promise<number | null> {
 }
 
 /**
- * Conversa completa, do comentário mais antigo ao mais recente, ou nulo se a ocorrência
- * não existir. Confira a sessão antes de chamar.
+ * Conversa completa, sem os excluídos (RN20), do comentário mais antigo ao mais recente, ou
+ * nulo se a ocorrência não existir. Confira a sessão antes de chamar.
  */
-export async function queryComments(number: number): Promise<CommentData[] | null> {
+export async function queryComments(
+  number: number,
+  viewer: Author,
+): Promise<CommentData[] | null> {
   const occurrenceId = await findOccurrenceId(number);
   if (occurrenceId === null) return null;
 
@@ -54,11 +61,12 @@ export async function queryComments(number: number): Promise<CommentData[] | nul
       .from("comments")
       .select(COMMENT_COLUMNS)
       .eq("occurrence_id", occurrenceId)
+      .is("deleted_at", null)
       .order("created_at")
       .order("id")
       .range(comments.length, comments.length + BATCH_SIZE - 1);
     if (error) throw new Error(`Falha ao carregar os comentários: ${error.code}`);
-    comments.push(...data.map(toComment));
+    comments.push(...data.map((row) => toComment(row, viewer)));
     if (data.length < BATCH_SIZE) return comments;
   }
 }
@@ -87,7 +95,7 @@ export async function createComment(
     })
     .select(COMMENT_COLUMNS)
     .single();
-  if (!error) return { ok: true, data: toComment(data) };
+  if (!error) return { ok: true, data: toComment(data, author) };
   if (error.code === UNIQUE_VIOLATION) return findSubmission(author, occurrenceId, submissionId);
   throw new Error(`Falha ao publicar o comentário: ${error.code}`);
 }
@@ -99,11 +107,53 @@ async function findSubmission(
 ): Promise<ActionResult<CommentData>> {
   const { data, error } = await createAdminClient()
     .from("comments")
-    .select(`${COMMENT_COLUMNS}, resident_id, staff_id`)
+    .select(`${COMMENT_COLUMNS}, deleted_at`)
     .eq("submission_id", submissionId)
     .eq("occurrence_id", occurrenceId)
     .maybeSingle();
   if (error) throw new Error(`Falha ao conferir o envio: ${error.code}`);
-  if (data && isSameAuthor(data, author)) return { ok: true, data: toComment(data) };
-  return { ok: false, code: "conflict", message: "Este envio não é válido. Recarregue a página." };
+  if (!data || !isSameAuthor(data, author)) {
+    return { ok: false, code: "conflict", message: "Este envio não é válido. Recarregue a página." };
+  }
+  if (data.deleted_at !== null) {
+    return {
+      ok: false,
+      code: "conflict",
+      message:
+        "Este comentário já foi publicado e excluído. Recarregue a página para publicar de novo.",
+    };
+  }
+  return { ok: true, data: toComment(data, author) };
+}
+
+/**
+ * Exclui um comentário do autor da sessão, só com a ocorrência não encerrada. O banco confere
+ * a autoria e o status ao gravar. Repetir a exclusão conta como sucesso.
+ */
+export async function deleteComment(author: Author, input: unknown): Promise<ActionResult> {
+  const parsed = deleteCommentSchema.safeParse(input);
+  if (!parsed.success) return toValidationFailure(parsed.error);
+  const { occurrenceNumber, commentId } = parsed.data;
+
+  const { data, error } = await createAdminClient().rpc("delete_comment", {
+    p_comment_id: commentId,
+    p_occurrence_number: occurrenceNumber,
+    ...(author.type === "resident" ? { p_resident_id: author.id } : { p_staff_id: author.id }),
+  });
+  if (error) throw new Error(`Falha ao excluir o comentário: ${error.code}`);
+
+  switch (data) {
+    case "deleted":
+      return { ok: true, data: undefined };
+    case "not_found":
+      return { ok: false, code: "conflict", message: "Este comentário não foi encontrado." };
+    case "closed":
+      return {
+        ok: false,
+        code: "conflict",
+        message: "Comentários não podem ser excluídos depois que a ocorrência é encerrada.",
+      };
+    default:
+      throw new Error("Resposta inesperada ao excluir o comentário");
+  }
 }

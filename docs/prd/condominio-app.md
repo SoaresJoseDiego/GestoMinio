@@ -46,7 +46,7 @@ Estes pontos não foram confirmados. Valem como padrão até que alguém decida 
 - **S5.** O sistema atende **um único condomínio**.
 - **S6.** O link dos moradores é o mesmo para todos, e não um link individual.
 - **S7.** As listas mostram os itens mais recentes primeiro, em páginas de 20.
-- **S8.** Comentários não podem ser editados nem excluídos por ninguém.
+- **S8.** Comentários não podem ser editados. O autor pode excluir o próprio, conforme o [PRD de exclusão](feature-excluir-comentario.md).
 - **S9.** A numeração dos códigos é única para o condomínio e começa em #OC-1001.
 - **S10.** "Resolvidas (mês)" conta as ocorrências que estão Resolvidas e receberam esse status no mês atual, no horário de Brasília.
 - **S11.** A ocorrência aberta pela equipe não fica vinculada a um morador. Se veio de um relato, a equipe pode citar isso na descrição, que é visível a todos.
@@ -101,7 +101,7 @@ Entregar o ciclo completo de uma ocorrência: o funcionário cadastra o morador,
 - Autocadastro de moradores.
 - Tela para criar ou gerenciar funcionários, perfis de permissão e recuperação de senha.
 - Vínculo de uma ocorrência aberta pela equipe com um morador.
-- Remoção ou moderação de comentários. Como todos veem tudo, um comentário ofensivo só poderá ser removido diretamente no banco.
+- Moderação de comentários. Como todos veem tudo, um comentário ofensivo de outra pessoa só poderá ser removido diretamente no banco. A exclusão pelo próprio autor está no [PRD de exclusão](feature-excluir-comentario.md).
 - Gráficos, relatórios e indicadores além dos três cartões de totais.
 - Itens da tela de referência sem função neste recorte: Dashboard, Configurações, Suporte, sino de notificações, busca no topo, campo "Buscar Ocorrência" e foto do funcionário. Eles não devem aparecer, nem desativados.
 - Edição ou exclusão de ocorrências.
@@ -513,7 +513,7 @@ Specs:
 - **Descrição do comportamento:** O detalhe mostra os comentários do mais antigo para o mais recente, com autor, data e texto. Quem tem sessão válida escreve e envia um novo comentário, que aparece no fim da conversa sem recarregar a página.
 - **Entradas e saídas:** Entra o texto do comentário. Sai a conversa atualizada.
 - **Dados/entidades envolvidos (conceitual):** Comentário: ocorrência, autor, tipo de autor, texto e data.
-- **Estados e transições:** Não se aplica, pois comentários não mudam depois de publicados.
+- **Estados e transições:** Publicado → Excluído, só pelo autor, conforme o [PRD de exclusão](feature-excluir-comentario.md). O texto não muda depois de publicado.
 - **Regras de negócio:** RN02, RN03, RN05, RN11, RN13 e RN14. Moradores aparecem pelo nome. Funcionários aparecem como "Equipe do condomínio", com destaque visual.
 - **Validações:** Texto obrigatório, de 1 a 1.000 caracteres, sem contar espaços nas pontas.
 - **Fluxo do usuário (passo a passo):**
@@ -535,7 +535,7 @@ Specs:
   - Dado um texto só com espaços, Quando se tenta enviar, Então o sistema recusa.
 - **Definição de pronto:** Os dois públicos comentam em qualquer ocorrência, com autoria correta e conversa atualizada após o envio.
 - **Dependências:** Spec 02 — sessão de funcionário; Spec 04 — sessão de morador; Spec 07 — detalhe.
-- **Fora do escopo desta spec:** Edição, remoção, moderação, respostas aninhadas, menções, anexos, notificações e atualização em tempo real.
+- **Fora do escopo desta spec:** Edição, moderação, remoção pelo autor (está no [PRD de exclusão](feature-excluir-comentario.md)), respostas aninhadas, menções, anexos, notificações e atualização em tempo real.
 
 ### Spec 09 — Mudança de status
 

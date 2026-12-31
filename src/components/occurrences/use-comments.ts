@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { unwrapAction, type ActionResult } from "@/lib/action-result";
+import { isSessionOverError, unwrapAction, type ActionResult } from "@/lib/action-result";
 import { fetchJson } from "@/lib/api-client";
 import { createUuid } from "@/lib/create-uuid";
 import {
@@ -11,12 +11,19 @@ import {
   type Viewer,
 } from "@/lib/occurrences/query-keys";
 import type { CommentData } from "@/lib/occurrences/types";
-import type { CommentValues, CreateCommentInput } from "@/lib/schemas/comment";
+import type {
+  CommentValues,
+  CreateCommentInput,
+  DeleteCommentInput,
+} from "@/lib/schemas/comment";
 
 /** Server Action da área em que a pessoa está. */
 export type CreateCommentAction = (
   input: CreateCommentInput,
 ) => Promise<ActionResult<CommentData>>;
+
+/** Server Action da área em que a pessoa está. */
+export type DeleteCommentAction = (input: DeleteCommentInput) => Promise<ActionResult>;
 
 /** Conversa de uma ocorrência, do comentário mais antigo ao mais recente. */
 export function useComments(viewer: Viewer, number: number) {
@@ -53,6 +60,33 @@ export function useCreateComment(
         comments?.some(({ id }) => id === comment.id) ? comments : comments && [...comments, comment],
       );
       void queryClient.invalidateQueries({ queryKey });
+    },
+  });
+}
+
+/** Exclui um comentário próprio e só o retira da tela depois que o servidor confirma. */
+export function useDeleteComment(
+  viewer: Viewer,
+  number: number,
+  deleteComment: DeleteCommentAction,
+) {
+  const queryClient = useQueryClient();
+  const queryKey = occurrenceKeys.comments(viewer, number);
+
+  return useMutation({
+    mutationFn: (commentId: number) =>
+      unwrapAction(deleteComment({ commentId, occurrenceNumber: number })),
+    onSuccess: (_data, commentId) => {
+      queryClient.setQueryData<CommentData[]>(queryKey, (comments) =>
+        comments?.filter(({ id }) => id !== commentId),
+      );
+    },
+    onSettled: (_data, error) => {
+      // Sem sessão, uma leitura levaria à entrada e apagaria o texto em digitação.
+      if (isSessionOverError(error)) return;
+      void queryClient.invalidateQueries({ queryKey });
+      // A recusa pode vir de um encerramento que a tela ainda não mostra.
+      void queryClient.invalidateQueries({ queryKey: occurrenceKeys.detail(viewer, number) });
     },
   });
 }

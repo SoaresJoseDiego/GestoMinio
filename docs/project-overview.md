@@ -4,7 +4,7 @@
 
 O Gesto-minio é um sistema web para registrar e acompanhar as ocorrências de um único condomínio. Moradores relatam problemas, a equipe trata cada um e todos acompanham pelo mesmo lugar.
 
-Este documento resume o que existe hoje. Os requisitos completos estão no [PRD](prd/condominio-app.md), e o funcionamento técnico, em [architecture.md](architecture.md).
+Este documento resume o que existe hoje. Os requisitos completos estão no [PRD](prd/condominio-app.md) e no [PRD de exclusão de comentário](prd/feature-excluir-comentario.md), e o funcionamento técnico, em [architecture.md](architecture.md).
 
 ## Quem usa
 
@@ -22,6 +22,7 @@ Todos os funcionários têm as mesmas permissões.
 | Ver todas as ocorrências e filtrar por status e categoria | Sim | Sim |
 | Abrir ocorrência, com uma foto opcional | Sim | Sim |
 | Ver o detalhe e comentar | Sim | Sim |
+| Excluir o próprio comentário, com a ocorrência Aberta ou Em andamento | Sim | Sim |
 | Ver o contato e o apartamento de quem abriu | Não | Sim |
 | Mudar o status | Não | Sim |
 | Ver os totais | Não | Sim |
@@ -41,10 +42,11 @@ As categorias são fixas: Manutenção, Limpeza, Segurança, Barulho, Área comu
 
 ## Regras que orientam o código
 
-Os códigos RN aparecem nos comentários do código e estão definidos na seção 7 do PRD.
+Os códigos RN aparecem nos comentários do código e estão definidos na seção 7 dos PRDs.
 
 - **A sessão define o autor (RN11).** Um autor enviado pelo formulário é ignorado.
 - **A ocorrência não é editada nem excluída (RN12).** Só o status muda.
+- **Só o autor exclui um comentário (RN17), e não com a ocorrência encerrada (RN19).** Entre funcionários, vale a conta de quem escreveu. O comentário some para todos, mas o registro continua no banco (RN21).
 - **O contato de um morador nunca chega a outro (RN03).** Isso vale também para os dados enviados ao navegador.
 - **Funcionários aparecem como "Equipe do condomínio" (RN14).** O nome da pessoa não é mostrado.
 - **Moradores são desativados, nunca excluídos (RN08).** O histórico continua visível.
@@ -53,7 +55,7 @@ Os códigos RN aparecem nos comentários do código e estão definidos na seçã
 
 - **O acesso do morador não verifica o email.** Quem souber o email de um morador ativo entra como ele. É um risco aceito no PRD, que recomenda reavaliar isso antes de usar dados reais.
 - **Não há notificações.** É preciso entrar no sistema para ver novidades.
-- **Não há moderação.** Um comentário só pode ser removido direto no banco.
+- **Não há moderação.** O comentário de outra pessoa só pode ser removido direto no banco, assim como só ali se recupera um comentário excluído.
 - **Não há gestão de funcionários nem recuperação de senha no sistema.**
 - **O histórico de status não é guardado.** Só fica a data da última mudança.
 - **O nome e o logo do condomínio são provisórios.** Veja o [README](../README.md#nome-e-logo-do-condomínio).

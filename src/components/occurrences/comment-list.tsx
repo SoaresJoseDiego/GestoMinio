@@ -1,10 +1,19 @@
+import { Trash2Icon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/formatters";
 import type { CommentData } from "@/lib/occurrences/types";
 import { cn } from "@/lib/utils";
 
+type CommentListProps = {
+  comments: CommentData[];
+  /** Se a ocorrência ainda permite excluir comentários. */
+  canDelete: boolean;
+  onDelete: (commentId: number) => void;
+};
+
 /** Conversa em ordem de publicação. Comentários da equipe têm fundo e etiqueta próprios. */
-export function CommentList({ comments }: { comments: CommentData[] }) {
+export function CommentList({ comments, canDelete, onDelete }: CommentListProps) {
   return (
     <ol className="flex flex-col gap-3">
       {comments.map((comment) => (
@@ -21,9 +30,22 @@ export function CommentList({ comments }: { comments: CommentData[] }) {
             ) : (
               <p className="min-w-0 font-medium wrap-anywhere">{comment.authorName}</p>
             )}
-            <time dateTime={comment.createdAt} className="text-xs text-muted-foreground">
-              {formatDateTime(comment.createdAt)}
-            </time>
+            <div className="flex items-center gap-1">
+              <time dateTime={comment.createdAt} className="text-xs text-muted-foreground">
+                {formatDateTime(comment.createdAt)}
+              </time>
+              {canDelete && comment.isOwn && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="-my-2 -mr-2 text-muted-foreground"
+                  aria-label={`Excluir comentário de ${formatDateTime(comment.createdAt)}`}
+                  onClick={() => onDelete(comment.id)}
+                >
+                  <Trash2Icon />
+                </Button>
+              )}
+            </div>
           </div>
           <p className="text-base whitespace-pre-wrap wrap-anywhere">{comment.body}</p>
         </li>

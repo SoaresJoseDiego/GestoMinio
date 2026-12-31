@@ -38,6 +38,11 @@ export async function unwrapAction<T>(result: Promise<ActionResult<T>>): Promise
   return settled.data;
 }
 
+/** Se a action foi recusada porque a sessão terminou. */
+export function isSessionOverError(error: unknown): boolean {
+  return error instanceof ActionError && error.failure.code === "unauthenticated";
+}
+
 /** Mensagem para o usuário, sem detalhes técnicos. */
 export function getErrorMessage(error: unknown): string {
   return error instanceof ActionError ? error.message : UNEXPECTED_ERROR_MESSAGE;

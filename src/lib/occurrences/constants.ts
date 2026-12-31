@@ -25,6 +25,10 @@ export const STATUS_LABELS: Record<OccurrenceStatus, string> = {
   cancelada: "Cancelada",
 };
 
+/** Ocorrência encerrada: aceita comentários, mas não a exclusão deles (RN13, RN19). */
+export const isClosedStatus = (status: OccurrenceStatus) =>
+  status === "resolvida" || status === "cancelada";
+
 /** Valores gravados no banco, na ordem em que aparecem nos filtros. */
 export const OCCURRENCE_CATEGORIES = [
   "manutencao",

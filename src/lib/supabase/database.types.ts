@@ -38,6 +38,7 @@ export type Database = {
           author_type: string
           body: string
           created_at: string
+          deleted_at: string | null
           id: number
           occurrence_id: number
           resident_id: number | null
@@ -49,6 +50,7 @@ export type Database = {
           author_type: string
           body: string
           created_at?: string
+          deleted_at?: string | null
           id?: never
           occurrence_id: number
           resident_id?: number | null
@@ -59,6 +61,7 @@ export type Database = {
           author_type?: string
           body?: string
           created_at?: string
+          deleted_at?: string | null
           id?: never
           occurrence_id?: number
           resident_id?: number | null
@@ -217,6 +220,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_comment: {
+        Args: {
+          p_comment_id: number
+          p_occurrence_number: number
+          p_resident_id?: number
+          p_staff_id?: string
+        }
+        Returns: string
+      }
       occurrence_totals: {
         Args: { p_now?: string }
         Returns: {
