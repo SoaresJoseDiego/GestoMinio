@@ -1,6 +1,13 @@
 # Gesto-minio
 
+> Última atualização: 2026-12-31
+
 Sistema web para registrar e acompanhar ocorrências de um condomínio. Os requisitos estão em [docs/prd/condominio-app.md](docs/prd/condominio-app.md) e o visual, em [docs/DESIGN.md](docs/DESIGN.md).
+
+- [Visão geral do produto](docs/project-overview.md): o que o sistema faz, para quem e quais são os limites.
+- [Arquitetura](docs/architecture.md): pastas, sessões, banco, fotos e testes.
+
+**Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, Zod e Supabase.
 
 ## Preparação
 
@@ -27,10 +34,14 @@ Todo o SQL fica em `supabase/migrations/`, em arquivos numerados na ordem de exe
 
 | Comando | Para que serve |
 | --- | --- |
+| `npm run dev` | Roda em desenvolvimento |
 | `npm test` | Testes de unidade e de componentes |
 | `npm run test:db` | Testes de banco; exige `SUPABASE_DB_URL` e desfaz o que grava |
 | `npm run typecheck` | Confere os tipos |
 | `npm run build` | Gera a versão de produção |
+| `npm start` | Roda a versão gerada pelo build |
+| `npm run db:push` | Aplica as migrations que faltam no projeto vinculado |
+| `npm run db:types` | Gera de novo os tipos do banco em `src/lib/supabase/database.types.ts` |
 
 Os testes de banco consomem números de ocorrência. Use um projeto novo em produção para que os códigos comecem em #OC-1001.
 
