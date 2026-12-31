@@ -36,6 +36,7 @@ Todo o SQL fica em `supabase/migrations/`, em arquivos numerados na ordem de exe
 | --- | --- |
 | `npm run dev` | Roda em desenvolvimento |
 | `npm test` | Testes de unidade e de componentes |
+| `npm run test:login` | Só os testes de entrada e sessão de moradores e funcionários |
 | `npm run test:db` | Testes de banco; exige `SUPABASE_DB_URL` e desfaz o que grava |
 | `npm run typecheck` | Confere os tipos |
 | `npm run build` | Gera a versão de produção |

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "test": "jest --testPathIgnorePatterns tests/database",
+    "test:login": "jest tests/login tests/unit/sign-in.test.ts tests/unit/client-address.test.ts tests/unit/next-path.test.ts",
     "test:db": "node --env-file=.env.local node_modules/jest/bin/jest.js tests/database",
     "typecheck": "next typegen && tsc --noEmit",
     "db:push": "supabase db push --remote",
