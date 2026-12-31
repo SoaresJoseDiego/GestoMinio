@@ -1,5 +1,6 @@
 import "server-only";
 import type { ActionResult } from "@/lib/action-result";
+import { limitSubmission } from "@/lib/rate-limit";
 import { createCommentSchema, deleteCommentSchema } from "@/lib/schemas/comment";
 import { toValidationFailure } from "@/lib/server-action";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -79,6 +80,9 @@ export async function createComment(
   const parsed = createCommentSchema.safeParse(input);
   if (!parsed.success) return toValidationFailure(parsed.error);
   const { occurrenceNumber, submissionId, body } = parsed.data;
+
+  const refusal = await limitSubmission("comentario", author);
+  if (refusal) return refusal;
 
   const occurrenceId = await findOccurrenceId(occurrenceNumber);
   if (occurrenceId === null) {

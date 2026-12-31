@@ -63,7 +63,26 @@ O Husky, ativado pelo `npm install`, roda `npm test` antes de cada commit e depo
 
 - **Funcionários** entram em `/login`, com contas criadas no painel do Supabase.
 - **Moradores** entram em `/`, só com o email cadastrado. A sessão dura 30 dias e termina ao sair, ao desativar o morador ou ao trocar o email dele.
-- São aceitas 10 tentativas de morador sem sucesso por endereço IP a cada 15 minutos. Em produção, informe em `CLIENT_IP_HEADER` o cabeçalho de IP que a hospedagem sobrescreve. Sem ele, todos os visitantes dividem o mesmo limite, e 10 erros bloqueiam a entrada de todos.
+- Depois de 10 tentativas sem sucesso, o endereço IP fica bloqueado por 10 minutos. As entradas de moradores e de funcionários contam em separado. Quem usa a mesma rede, como o Wi-Fi do condomínio, divide o mesmo IP.
+- Em produção, `CLIENT_IP_HEADER` é obrigatório: informe o cabeçalho de IP que a hospedagem sobrescreve. Sem ele, ninguém consegue entrar, e o log do servidor mostra o motivo.
+
+### Limites de envio
+
+Cada autor, morador ou funcionário, pode enviar até 20 fotos e 20 ocorrências por hora, e 30 comentários a cada 10 minutos. Ao atingir o limite, espera uma hora ou 10 minutos, respectivamente. Os valores ficam em `src/lib/rate-limit.ts`.
+
+## Limpeza de fotos
+
+De hora em hora, o `pg_cron` do Supabase chama `/api/tarefas/fotos-pendentes`, que apaga as fotos enviadas há mais de 24 horas e nunca usadas. Para ligar:
+
+1. Gere um segredo com `openssl rand -hex 32` e grave-o em `CRON_SECRET`, na hospedagem.
+2. No SQL Editor do Supabase, grave o endereço público do sistema e o mesmo segredo:
+
+   ```sql
+   select vault.create_secret('https://seu-endereco', 'app_url');
+   select vault.create_secret('o-mesmo-segredo', 'cron_secret');
+   ```
+
+Para conferir as respostas, rode `select status_code, content, created from net._http_response order by created desc;`. O banco não alcança `localhost`, então a tarefa só funciona com o sistema publicado.
 
 ## Áreas
 

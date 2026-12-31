@@ -1,6 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import type { ActionResult } from "@/lib/action-result";
+import { limitSubmission } from "@/lib/rate-limit";
 import { createOccurrenceSchema } from "@/lib/schemas/occurrence";
 import { toValidationFailure } from "@/lib/server-action";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -21,6 +22,8 @@ export type CreatedOccurrence = { number: number };
 
 /** Autoriza o envio de uma foto e aproveita para limpar as que o autor abandonou. */
 export async function requestPhotoUpload(author: Author): Promise<ActionResult<PhotoUpload>> {
+  const refusal = await limitSubmission("foto", author);
+  if (refusal) return refusal;
   after(() => removeExpiredPendingPhotos(author));
   return { ok: true, data: await createPhotoUpload(author) };
 }
@@ -36,6 +39,10 @@ export async function createOccurrence(
 
   const existing = await findSubmission(author, submissionId);
   if (existing) return existing;
+
+  // Antes da foto, que é a parte cara do envio.
+  const refusal = await limitSubmission("ocorrencia", author);
+  if (refusal) return refusal;
 
   let photoPath: string | null = null;
   try {

@@ -65,6 +65,7 @@ describe("envio repetido", () => {
   const input = { occurrenceNumber: 1042, submissionId: STAFF_ID, body: "Oi" };
   const repeat = (found: object) => {
     mockResponses({ data: { id: 10 } }, { data: null, error: { code: "23505" } }, { data: found });
+    rpc.mockResolvedValue({ data: 1, error: null });
     return createComment(resident, input);
   };
 
@@ -76,6 +77,13 @@ describe("envio repetido", () => {
       ok: false, code: "conflict", message: expect.stringContaining("excluído"),
     });
   });
+});
+
+test("autor acima do limite não publica", async () => {
+  mockResponses();
+  rpc.mockResolvedValue({ data: null, error: null });
+  const input = { occurrenceNumber: 1042, submissionId: STAFF_ID, body: "Oi" };
+  expect(await createComment(resident, input)).toMatchObject({ ok: false, code: "rate_limited" });
 });
 
 describe("exclusão", () => {

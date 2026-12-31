@@ -3,9 +3,14 @@ const SHARED_ADDRESS = "compartilhado";
 /**
  * Endereço do visitante, lido só do cabeçalho que a hospedagem garante sobrescrever.
  * Em uma lista, vale o último item, acrescentado pelo proxy mais próximo; os anteriores podem ser forjados.
- * Sem configuração, todos dividem o mesmo limite: mais restrito, mas impossível de burlar.
+ * Sem o endereço, a produção recusa a entrada: com um limite comum, 10 erros de uma pessoa
+ * bloqueariam todas. Em desenvolvimento, todos dividem o mesmo limite.
  */
 export function getClientAddress(headers: Headers, trustedHeader: string | undefined): string {
-  if (!trustedHeader) return SHARED_ADDRESS;
-  return headers.get(trustedHeader)?.split(",").at(-1)?.trim() || SHARED_ADDRESS;
+  const address = trustedHeader && headers.get(trustedHeader)?.split(",").at(-1)?.trim();
+  if (address) return address;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("IP do visitante ausente. Confira a variável CLIENT_IP_HEADER.");
+  }
+  return SHARED_ADDRESS;
 }

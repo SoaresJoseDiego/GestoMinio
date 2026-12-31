@@ -17,17 +17,20 @@ export type Database = {
       access_attempts: {
         Row: {
           created_at: string
+          expires_at: string
           id: number
           key_hash: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          expires_at: string
           id?: never
           key_hash: string
         }
         Update: {
           created_at?: string
+          expires_at?: string
           id?: never
           key_hash?: string
         }
@@ -228,6 +231,12 @@ export type Database = {
           p_staff_id?: string
         }
         Returns: string
+      }
+      list_expired_pending_photos: {
+        Args: { p_limit: number }
+        Returns: {
+          path: string
+        }[]
       }
       occurrence_totals: {
         Args: { p_now?: string }

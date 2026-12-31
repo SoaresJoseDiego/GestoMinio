@@ -96,7 +96,9 @@ A resposta é sempre um `ActionResult`: `{ ok: true, data }` ou `{ ok: false, co
 - **O acesso do morador cai na requisição seguinte** se ele for desativado ou trocar de email, pois a sessão é apagada no banco.
 - **O parâmetro `next` só aceita caminhos da própria área**, o que evita redirecionar para outro site.
 
-O acesso do morador tem limite de tentativas por IP, detalhado no [README](../README.md#acessos).
+### Limites
+
+As duas entradas têm limite de tentativas por IP. Fotos, ocorrências e comentários têm limite por autor da sessão. Todos usam [rate-limit.ts](../src/lib/rate-limit.ts) e a função `register_access_attempt`, com uma chave por tipo de limite. Os valores estão no [README](../README.md#acessos).
 
 ## Banco de dados
 
@@ -104,7 +106,7 @@ O acesso do morador tem limite de tentativas por IP, detalhado no [README](../RE
 | --- | --- |
 | `residents` | Moradores e sua situação |
 | `resident_sessions` | Sessões abertas dos moradores |
-| `access_attempts` | Tentativas de acesso, para o limite |
+| `access_attempts` | Tentativas de acesso e envios, para os limites, com prazo em `expires_at` |
 | `occurrences` | Ocorrências e status atual |
 | `comments` | Comentários, inclusive os excluídos, com a data em `deleted_at` |
 
@@ -127,7 +129,7 @@ Como essa chave ignora o RLS, a proteção depende da conferência de sessão no
 | Só o autor exclui um comentário, e não com a ocorrência encerrada | Função `delete_comment` |
 | Email único, sem diferenciar maiúsculas | `unique` e `check` em `residents.email` |
 
-As funções chamadas pelo servidor são `occurrence_totals`, `search_residents`, `set_resident_active` e `register_access_attempt`, em [05_funcoes.sql](../supabase/migrations/05_funcoes.sql), e `delete_comment`, em [08_excluir_comentario.sql](../supabase/migrations/08_excluir_comentario.sql).
+As funções chamadas pelo servidor são `occurrence_totals`, `search_residents` e `set_resident_active`, em [05_funcoes.sql](../supabase/migrations/05_funcoes.sql), `delete_comment`, em [08_excluir_comentario.sql](../supabase/migrations/08_excluir_comentario.sql), e `register_access_attempt` e `list_expired_pending_photos`, em [09_limites_e_limpeza.sql](../supabase/migrations/09_limites_e_limpeza.sql).
 
 Ao mudar o banco, crie uma nova migration, rode `npm run db:push` e depois `npm run db:types`. Status e categorias existem em dois lugares: nos `check` do banco e em [constants.ts](../src/lib/occurrences/constants.ts).
 
@@ -138,7 +140,7 @@ Ao mudar o banco, crie uma nova migration, rode `npm run db:push` e depois `npm 
 3. A versão final vai para `fotos/`, e a pendente é apagada.
 4. A foto é entregue pelo Route Handler, que confere a sessão.
 
-O bucket `ocorrencias` é privado e aceita JPG, PNG e WebP de até 5 MB. Fotos pendentes com mais de 24 horas são apagadas quando o mesmo autor pede outro envio.
+O bucket `ocorrencias` é privado e aceita JPG, PNG e WebP de até 5 MB. Fotos pendentes com mais de 24 horas são apagadas quando o mesmo autor pede outro envio e, para todos os autores, por uma tarefa de hora em hora. Nela, o `pg_cron` chama `POST /api/tarefas/fotos-pendentes`, que exige o `CRON_SECRET`. A [configuração](../README.md#limpeza-de-fotos) fica no README.
 
 ## Consistência
 

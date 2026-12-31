@@ -73,3 +73,29 @@ test("limite de tentativas bloqueia, é por chave e libera o que foi devolvido",
   await client.query("delete from access_attempts where id = $1", [second]);
   expect(await attempt(key)).not.toBeNull();
 });
+
+test("ao atingir o limite, o bloqueio dura a janela inteira e não afeta outros prazos", async () => {
+  const attempt = async (key: string, window: string) => {
+    const { rows } = await client.query("select register_access_attempt($1, 2, $2::interval) as id", [key, window]);
+    return rows[0].id as string | null;
+  };
+  const expire = (key: string, remaining: string) =>
+    client.query("update access_attempts set expires_at = now() + $2::interval where key_hash = $1", [key, remaining]);
+  const [short, long] = [randomUUID(), randomUUID()];
+  await attempt(long, "1 hour");
+  await attempt(long, "1 hour");
+
+  await attempt(short, "10 minutes");
+  await expire(short, "1 second");
+  await attempt(short, "10 minutes");
+  const { rows } = await client.query(
+    "select bool_and(expires_at = now() + interval '10 minutes') as full_block from access_attempts where key_hash = $1",
+    [short],
+  );
+  expect(rows[0].full_block).toBe(true);
+  expect(await attempt(short, "10 minutes")).toBeNull();
+
+  await expire(short, "0 seconds");
+  expect(await attempt(short, "10 minutes")).not.toBeNull();
+  expect(await attempt(long, "1 hour")).toBeNull();
+});

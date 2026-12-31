@@ -18,6 +18,8 @@ describe("permissões", () => {
     await expectError(PERMISSION_DENIED, "select * from search_residents('', 20, 0)");
     await expectError(PERMISSION_DENIED, "select set_resident_active(1, true)");
     await expectError(PERMISSION_DENIED, "select delete_comment(1, 1001, 1)");
+    await expectError(PERMISSION_DENIED, "select register_access_attempt('a', 1, '1 minute')");
+    await expectError(PERMISSION_DENIED, "select * from list_expired_pending_photos(10)");
   });
 
   test("RLS está ligado em todas as tabelas", async () => {

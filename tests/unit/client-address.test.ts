@@ -11,3 +11,12 @@ test.each([
 ])("%s", (_name, values, trustedHeader, expected) => {
   expect(getClientAddress(createHeaders(values as Record<string, string>), trustedHeader)).toBe(expected);
 });
+
+test.each([
+  ["sem configuração", undefined],
+  ["com o cabeçalho ausente", "x-real-ip"],
+])("em produção, %s, recusa em vez de bloquear todos juntos", (_name, trustedHeader) => {
+  const env = jest.replaceProperty(process, "env", { ...process.env, NODE_ENV: "production" });
+  expect(() => getClientAddress(createHeaders({}), trustedHeader)).toThrow("CLIENT_IP_HEADER");
+  env.restore();
+});

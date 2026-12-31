@@ -7,6 +7,8 @@ const serverEnvSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1),
   /** Cabeçalho com o IP do visitante, que a hospedagem sobrescreve. */
   CLIENT_IP_HEADER: z.string().optional(),
+  /** Segredo das tarefas agendadas. Vazio, elas ficam desligadas. */
+  CRON_SECRET: z.union([z.literal(""), z.string().min(32)]).optional(),
 });
 
 /** Lê as variáveis só quando usadas, para que o build não dependa delas. */

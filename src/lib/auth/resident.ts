@@ -13,7 +13,7 @@ export type ResidentUser = { id: number; name: string };
 const TOKEN_SIZE_IN_BYTES = 32;
 const SESSION_DURATION_IN_SECONDS = 30 * 24 * 60 * 60;
 
-export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /**
  * Morador da sessão, ou nulo. Validade e situação são conferidas no banco a cada requisição,

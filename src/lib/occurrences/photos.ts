@@ -11,6 +11,9 @@ const MAX_INPUT_PIXELS = 100_000_000;
 const MAX_SIDE_IN_PIXELS = 2560;
 const WEBP_QUALITY = 82;
 const PENDING_LIFETIME_IN_MS = 24 * 60 * 60 * 1000;
+/** Máximo aceito pelo Storage em uma exclusão. */
+const CLEANUP_BATCH_SIZE = 1000;
+const MAX_CLEANUP_BATCHES = 10;
 
 /** A foto enviada falta ou não é uma imagem aceita. */
 export class InvalidPhotoError extends Error {
@@ -96,6 +99,26 @@ export async function removeExpiredPendingPhotos(author: Author) {
       .filter((file) => file.created_at && Date.parse(file.created_at) < limit)
       .map((file) => `${folder}/${file.name}`),
   );
+}
+
+/**
+ * Apaga as fotos pendentes vencidas de todos os autores e devolve quantas foram.
+ * Só para a tarefa agendada. O que passar do máximo por execução fica para a próxima.
+ */
+export async function removeAllExpiredPendingPhotos(): Promise<number> {
+  let removed = 0;
+  for (let batch = 0; batch < MAX_CLEANUP_BATCHES; batch++) {
+    const { data, error } = await createAdminClient().rpc("list_expired_pending_photos", {
+      p_limit: CLEANUP_BATCH_SIZE,
+    });
+    if (error) throw new Error(`Falha ao listar as fotos pendentes: ${error.code}`);
+    if (data.length === 0) break;
+    const removal = await getBucket().remove(data.map(({ path }) => path));
+    if (removal.error) throw new Error(`Falha ao apagar as fotos: ${removal.error.message}`);
+    removed += removal.data.length;
+    if (data.length < CLEANUP_BATCH_SIZE) break;
+  }
+  return removed;
 }
 
 export async function downloadPhoto(path: string): Promise<Blob> {
